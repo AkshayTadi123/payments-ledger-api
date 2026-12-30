@@ -1,5 +1,6 @@
 name: CI
 
+# this runs tests after every push.
 on: push
 
 permissions:
