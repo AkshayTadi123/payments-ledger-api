@@ -33,12 +33,14 @@ terraform apply -var image_tag="$TAG"
 terraform output service_url
 ```
 
+The first deploy in a new AWS account can fail with `Unable to assume the service linked role`. AWS creates that role during the failed attempt, so run the same `apply` again.
+
 To deploy a new version, commit it, then repeat the last two blocks. Tags can't be overwritten, so each commit is pushed once.
 
 Check that it is running:
 
 ```bash
-curl https://<service-url>/actuator/health
+curl <endpoint from service_url>/actuator/health
 ```
 
 ## Destroy

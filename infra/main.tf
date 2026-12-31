@@ -29,6 +29,13 @@ data "aws_vpc" "default" {
   default = true
 }
 
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+}
+
 # The app wears this security group so the database can recognise it.
 # Express Mode adds its own group that lets the load balancer reach the app.
 resource "aws_security_group" "app" {

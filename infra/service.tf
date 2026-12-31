@@ -78,7 +78,8 @@ resource "aws_ecs_express_gateway_service" "app" {
     container_port = 8080
 
     aws_logs_configuration {
-      log_group = aws_cloudwatch_log_group.app.name
+      log_group         = aws_cloudwatch_log_group.app.name
+      log_stream_prefix = "app"
     }
 
     environment {
@@ -97,13 +98,18 @@ resource "aws_ecs_express_gateway_service" "app" {
     }
   }
 
+  # The subnets and scaling metric are the AWS defaults. They are written out
+  # because the provider reports an error when AWS fills them in.
   network_configuration {
     security_groups = [aws_security_group.app.id]
+    subnets         = data.aws_subnets.default.ids
   }
 
   scaling_target {
-    min_task_count = 1
-    max_task_count = 1
+    min_task_count            = 1
+    max_task_count            = 1
+    auto_scaling_metric       = "AVERAGE_CPU"
+    auto_scaling_target_value = 60
   }
 
   # Keeps the permissions in place until ECS has finished deleting the service.
