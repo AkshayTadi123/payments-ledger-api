@@ -1,6 +1,6 @@
 # Infrastructure
 
-Terraform for running the API on AWS in `us-east-1`: ECS Express Mode on Fargate, RDS PostgreSQL 18, ECR, and secrets in SSM Parameter Store.
+Terraform for running the API on AWS in `us-east-2`: ECS Express Mode on Fargate, RDS PostgreSQL 18, ECR, and secrets in SSM Parameter Store.
 
 These resources cost money for as long as they exist. Set a billing alert before the first deploy, and destroy everything when you are done.
 
@@ -11,7 +11,7 @@ You need Docker, Terraform 1.11 or later, and the AWS CLI. Run all commands from
 Sign in, then create the image repository. This is needed once, because the service can't start until its image exists.
 
 ```bash
-aws login --region us-east-1
+aws login --region us-east-2
 terraform init
 terraform apply -target=aws_ecr_repository.app -var image_tag=none
 ```
@@ -21,7 +21,7 @@ Build and push the image, tagged with the current commit:
 ```bash
 TAG=$(git rev-parse --short HEAD)
 REPO=$(terraform output -raw ecr_repository_url)
-aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "${REPO%%/*}"
+aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin "${REPO%%/*}"
 docker build --platform linux/arm64 -t "$REPO:$TAG" ..
 docker push "$REPO:$TAG"
 ```
