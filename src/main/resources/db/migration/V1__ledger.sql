@@ -28,8 +28,8 @@ CREATE TABLE entries (
   FOREIGN KEY (transaction_id) REFERENCES ledger_transactions(id),
   FOREIGN KEY (account_id) REFERENCES accounts(id)
 );
-
--- TODO 3: two indexes on entries
+CREATE INDEX entries_by_account ON entries (account_id, id DESC);
+CREATE INDEX entries_by_transaction ON entries (transaction_id);
 
 -- Entries and transactions are append-only.
 CREATE FUNCTION reject_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -38,12 +38,15 @@ BEGIN
 END $$;
 CREATE TRIGGER entries_append_only BEFORE UPDATE OR DELETE ON entries
   FOR EACH ROW EXECUTE FUNCTION reject_mutation();
--- TODO 4: the same protection for ledger_transactions
+CREATE TRIGGER ledger_transactions_append_only BEFORE UPDATE OR DELETE ON ledger_transactions
+  FOR EACH ROW EXECUTE FUNCTION reject_mutation();
 
 -- Each transaction's debits equal its credits. Checked at commit, after all entries are in.
 CREATE FUNCTION check_transaction_balanced() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF false THEN -- TODO 5: replace false with the real check
+  IF (SELECT sum(CASE WHEN direction = 'DEBIT' THEN amount ELSE -amount END)
+      FROM entries
+     WHERE transaction_id = NEW.transaction_id) <> 0 THEN
     RAISE EXCEPTION 'transaction % is not balanced', NEW.transaction_id;
   END IF;
   RETURN NULL;
